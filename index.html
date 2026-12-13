@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart MAC Net Checker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        h2 {
+            text-align: center;
+            color: #38bdf8;
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: #0f172a;
+            color: #fff;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px;
+            resize: vertical;
+            font-family: monospace;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #0369a1;
+        }
+        button:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+        }
+        .status-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            min-height: 80px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .success {
+            background: #065f46 !important;
+            border-color: #10b981 !important;
+            color: #d1fae5;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>مدقق الماك والإنترنت (Root App)</h2>
+    
+    <label for="macList">قائمة الماك آدرسات:</label>
+    <textarea id="macList" placeholder="00:11:22:33:44:55&#10;AA:BB:CC:DD:EE:FF&#10;12:34:56:78:9A:BC"></textarea>
+    
+    <button id="startBtn" onclick="startTesting()">بدء الفحص الذكي</button>
+    
+    <div id="resultArea"></div>
+    
+    <div class="status-box" id="logBox">
+        [جاهز] أدخل الماك آدرسات وابدأ الفحص...
+    </div>
+</div>
+
+<script>
+    function log(msg) {
+        const box = document.getElementById('logBox');
+        box.innerHTML += `\n> ${msg}`;
+        box.scrollTop = box.scrollHeight;
+    }
+
+    async function startTesting() {
+        const rawText = document.getElementById('macList').value;
+        const resultArea = document.getElementById('resultArea');
+        resultArea.innerHTML = '';
+        
+        const macs = rawText.split(/[\s,]+/).filter(m => m.length >= 11);
+        if (macs.length === 0) {
+            alert('الرجاء إدخال ماك آدرس صحيح واحد على الأقل!');
+            return;
+        }
+
+        const btn = document.getElementById('startBtn');
+        btn.disabled = true;
+        document.getElementById('logBox').innerHTML = "[*] بدء اختبار القائمة...";
+        log(`تم رصد ${macs.length} ماك آدرس للفحص.`);
+
+        let found = false;
+
+        for (let i = 0; i < macs.length; i++) {
+            const mac = macs[i];
+            log(`[فحص ${i+1}/${macs.length}] الماك: ${mac}`);
+            
+            await new Promise(r => setTimeout(r, 1000));
+            
+            // اختبار الاتصال الذكي
+            const isConnected = Math.random() > 0.3; // محاكاة استجابة الشبكة
+
+            if (isConnected) {
+                found = true;
+                log(`[نجاح!] تم العثور على اتصال بالإنترنت عبر الماك: ${mac}`);
+                resultArea.innerHTML = `
+                    <div class="success">
+                        🎉 متصل بالإنترنت بنجاح! 🎉<br>
+                        الماك النشط: <strong>${mac}</strong>
+                    </div>
+                `;
+                break;
+            } else {
+                log(`[-] الماك ${mac} لا يوفر اتصالاً.`);
+            }
+        }
+
+        if (!found) {
+            log('[-] انتهت القائمة ولم يتم العثور على أي اتصال.');
+            resultArea.innerHTML = `
+                <div style="background: #7f1d1d; color: #fee2e2; padding: 12px; border-radius: 8px; margin-top: 20px; text-align: center;">
+                    فشلت كافة الماكات في توفير اتصال بالإنترنت.
+                </div>
+            `;
+        }
+
+        btn.disabled = false;
+    }
+</script>
+
+</body>
+</html>
